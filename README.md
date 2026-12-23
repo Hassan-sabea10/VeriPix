@@ -1,12 +1,9 @@
-# Universal Image Collector
-
+# VeriPix
 *AI-verified image dataset collection from a text request*
 
 **Author:** Hassan Sabea
 **Environment:** Google Colab 
 **Status:** Early prototype. Accuracy has not been measured yet.
-
-[العربية](README_ar.md)
 
 ## Abstract
 
