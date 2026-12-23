@@ -1,8 +1,9 @@
 # VeriPix
+
 *AI-verified image dataset collection from a text request*
 
 **Author:** Hassan Sabea
-**Environment:** Google Colab 
+**Environment:** Google Colab (Python)
 **Status:** Early prototype. Accuracy has not been measured yet.
 
 ## Abstract
@@ -145,9 +146,13 @@ The manifest stores source, URL, license, author, scores and hashes, and allows 
 
 ## Roadmap
 
-### Prompt-Based Request Mode (planned)
+The features below are **planned and not yet implemented**.
 
-The user describes the dataset in free text, in the style of a system prompt, instead of filling separate fields:
+**Before Phase 1:** run the current version in real Colab, test the live sources, measure precision by manually reviewing 50 accepted images per request, and calibrate the thresholds.
+
+### Phase 1: Prompt-Based Requests
+
+The user describes the dataset in free text, in the style of a system prompt:
 
 ```text
 Collect 200 real photos of tomato leaves with early blight.
@@ -155,19 +160,78 @@ Outdoor field conditions only. One main leaf per image.
 Exclude drawings, diagrams and watermarked images. Open licenses only.
 ```
 
-- A language model converts the request into a structured `plan.json`: subject, count, required conditions, exclusions and license mode.
+- A language model converts the request into a structured `plan.json`: subject, count, conditions, exclusions and license mode.
 - The user reviews and approves the plan before collection starts.
 - A vision-language model checks each candidate against every written condition.
-- Follow-up instructions refine the plan, for example "more close-ups" or "no greenhouse images".
+- Follow-up instructions refine the plan, for example "more close-ups".
 - The prompt cannot override safety and licensing settings.
 
-### Other Work
+### Phase 2: Agriculture and Environment Specialization
 
-- [ ] Run in real Colab and test live sources.
-- [ ] Measure precision by manually reviewing 50 accepted images per request.
-- [ ] Calibrate thresholds from the results.
-- [ ] Add specialized models for more domains.
-- [ ] Export to common training formats.
+The general collector becomes a specialized research assistant for crops, plant diseases, pests, weeds, soil, water and wildlife.
+
+**Domain understanding**
+
+- Multilingual agricultural terms (including Arabic) through the FAO AGROVOC thesaurus.
+- Scientific names through the GBIF taxonomy, and pest and pathogen codes through EPPO.
+- Crop growth and ripening stages described with the BBCH scale.
+- A glossary that links local and common names to scientific names.
+
+**Accurate data**
+
+- Priority for scientific and expert-reviewed sources.
+- Species checks with BioCLIP, and specialized disease models where validated ones exist.
+- Uncertain diagnoses are sent to expert review.
+- Each image keeps its source, license, and location and date when the source provides them.
+
+**How it helps researchers**
+
+| Researcher need | What VeriPix offers |
+| --- | --- |
+| Building a dataset takes weeks | Automated search, filtering and deduplication |
+| Unclear image origin | A manifest with source, license and author |
+| Results hard to reproduce | A saved search plan and verification scores |
+| Few images of local crops, such as date palm | Targeted search and a clear report of data gaps |
+| Terms differ between languages and fields | Unified scientific names and terminology |
+
+### Phase 3: Two Operating Modes
+
+| Mode | Function |
+| --- | --- |
+| **Collect** | Gathers and verifies images for research and training |
+| **Detect and Monitor** | Analyzes field photos or video and reports crop condition |
+
+In monitoring mode the system will:
+
+- Detect and count fruits, and classify them as **ripe**, **unripe** or **diseased**.
+- Mark each finding on the image with a confidence score.
+- Track changes between visits to the same field.
+- Produce simple reports in Arabic and English.
+
+Example report layout (illustrative values, not results):
+
+| Field | Fruits seen | Ripe | Unripe | Suspected disease |
+| --- | --- | --- | --- | --- |
+| Tomato, row 3 | 120 | 72 | 41 | 7 |
+
+**Benefits to farmers:** choosing harvest time, estimating visible yield, spotting suspected disease early, and directing inspection to the affected rows. The reports support decisions and do not replace an agronomist's diagnosis.
+
+This mode requires detection models trained and validated on labeled field images of each crop. The current general models are not sufficient for it.
+
+### Phase 4: Automatic Labeling for Training
+
+Every accepted image receives a label as it enters the dataset.
+
+- **Class labels** from the request and verification results.
+- **Bounding boxes and segmentation masks** from the object detector.
+- **Attributes** such as ripeness stage and disease name, when a validated model supports them.
+- Export in **YOLO**, **COCO** and classification folder formats, with train, validation and test splits.
+- Near-duplicate images are kept within a single split to prevent data leakage.
+- Low-confidence labels are flagged for human correction before training.
+
+Automatic labels are pre-labels. A reviewed sample is needed before using them for training or evaluation.
+
+**Dependency:** Phase 4 supplies the training data for the monitoring mode, so its labeling work starts before the Phase 3 models are trained.
 
 ## Licensing and Responsible Use
 
