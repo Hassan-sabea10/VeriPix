@@ -1,8 +1,8 @@
-# %% [markdown]
+
 # # جامع الصور العام
 # شغّل الخلايا بالترتيب في Colab. اكتب طلبك في خلية الإعدادات.
 
-# %% تثبيت المكتبات الناقصة فقط (دون ترقية torch)
+
 import importlib.util, subprocess, sys
 
 PINS = {"ultralytics": "ultralytics==8.4.253", "bioclip": "pybioclip==2.1.6",
